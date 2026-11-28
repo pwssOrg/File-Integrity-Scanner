@@ -36,7 +36,7 @@ Different hashing algorithms are supported to allow flexibility between performa
 
 ### Technology Stack
 
-- Spring Boot 4.1.2
+- Spring Boot 4.2.0
 - PostgreSQL
 
 ### Steps
