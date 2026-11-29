@@ -20,8 +20,13 @@ spring:
 server:
   port: 15400
   servlet:
-          context-path: /api
-  connection-timeout: 240000 # milliseconds (4 minutes)
+    context-path: /api
+    session:
+      timeout: 15m
+      cookie:
+        http-only: true
+        secure: true
+  connection-timeout: 240000
                       
   ssl:
     key-store-type: PKCS12
@@ -35,4 +40,3 @@ directory:
 springdoc:
   api-docs:
     enabled: false
-  
