@@ -21,7 +21,13 @@ spring:
 server:
   port: 15400
   servlet:
-      context-path: /api
+    context-path: /api
+    session:
+      timeout: 15m
+      cookie:
+        http-only: true
+        secure: true
+  connection-timeout: 240000 	
 
 directory:
       endpoint-code: 4350345983458934
