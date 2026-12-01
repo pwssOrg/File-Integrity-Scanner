@@ -99,7 +99,7 @@ public class UserController {
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Login successful", content = @Content(schema = @Schema(implementation = LoginResponse.class))),
             @ApiResponse(responseCode = "400", description = "Bad request"),
-            @ApiResponse(responseCode = "402", description = "Please contact snow_900@outlook.com to purchase a license"),
+            @ApiResponse(responseCode = "402", description = "Your license key is invalid. Please verify that the key is correct."),
             @ApiResponse(responseCode = "404", description = "Invalid username or password"),
             @ApiResponse(responseCode = "429", description = "Rate limit exceeded. Too many requests in a short period."),
             @ApiResponse(responseCode = "500", description = "Internal server error")
@@ -165,7 +165,7 @@ public class UserController {
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "User created successfully", content = @Content(schema = @Schema(implementation = User.class))),
             @ApiResponse(responseCode = "400", description = "Bad request"),
-            @ApiResponse(responseCode = "402", description = "Please contact snow_900@outlook.com to purchase a license"),
+            @ApiResponse(responseCode = "402", description = "Your license key is invalid. Please verify that the key is correct."),
             @ApiResponse(responseCode = "409", description = "A user is already present in the repository"),
             @ApiResponse(responseCode = "429", description = "Rate limit exceeded. Too many requests in a short period."),
             @ApiResponse(responseCode = "500", description = "Internal server error")
