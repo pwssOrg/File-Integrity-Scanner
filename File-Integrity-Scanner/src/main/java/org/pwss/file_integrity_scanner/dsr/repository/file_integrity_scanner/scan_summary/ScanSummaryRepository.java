@@ -5,7 +5,10 @@ import java.util.List;
 import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.entities.file.File;
 import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.entities.scan.Scan;
 import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.entities.scan_summary.ScanSummary;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 /**
  * Repository interface for managing {@link ScanSummary} entities.
@@ -49,4 +52,85 @@ public interface ScanSummaryRepository extends JpaRepository<ScanSummary, Long> 
      *         or an empty list if no such scan summaries are found.
      */
     List<ScanSummary> findByFileAndScan_isBaselineScanTrue(File file);
+
+    /*
+     * The checksum searches below run as one query each. The scan summaries
+     * that match are found in a subquery, and only the files are returned. This
+     * avoids loading every matching ScanSummary (with its Scan and Checksum) and
+     * de-duplicating in Java: a file that was scanned many times with the same
+     * hash appears once.
+     */
+
+    /**
+     * Finds the files that have at least one scan summary whose SHA-256 checksum
+     * equals the given hash.
+     *
+     * @param hash     the lowercase hex SHA-256 hash, without prefix
+     * @param pageable the result limit; files are ordered by path
+     * @return the matching files, each listed once
+     */
+    @Query("""
+            SELECT f FROM File f
+            WHERE f.id IN (
+                SELECT s.file.id FROM ScanSummary s
+                WHERE s.checksum.checksumSha256 = :hash)
+            ORDER BY f.path
+            """)
+    List<File> findFilesByChecksumSha256(@Param("hash") String hash, Pageable pageable);
+
+    /**
+     * Finds the files that have at least one scan summary whose SHA-3 checksum
+     * equals the given hash.
+     *
+     * @param hash     the lowercase hex SHA-3 hash, without prefix
+     * @param pageable the result limit; files are ordered by path
+     * @return the matching files, each listed once
+     */
+    @Query("""
+            SELECT f FROM File f
+            WHERE f.id IN (
+                SELECT s.file.id FROM ScanSummary s
+                WHERE s.checksum.checksumSha3 = :hash)
+            ORDER BY f.path
+            """)
+    List<File> findFilesByChecksumSha3(@Param("hash") String hash, Pageable pageable);
+
+    /**
+     * Finds the files that have at least one scan summary whose BLAKE2b checksum
+     * equals the given hash.
+     *
+     * @param hash     the lowercase hex BLAKE2b hash, without prefix
+     * @param pageable the result limit; files are ordered by path
+     * @return the matching files, each listed once
+     */
+    @Query("""
+            SELECT f FROM File f
+            WHERE f.id IN (
+                SELECT s.file.id FROM ScanSummary s
+                WHERE s.checksum.checksumBlake2b = :hash)
+            ORDER BY f.path
+            """)
+    List<File> findFilesByChecksumBlake2b(@Param("hash") String hash, Pageable pageable);
+
+    /**
+     * Finds the files that have at least one scan summary where any of the
+     * SHA-256, SHA-3 or BLAKE2b checksums equals the given hash.
+     *
+     * This is one database round trip, not one per algorithm. It is still slower
+     * than the single-hash queries because three columns are compared.
+     *
+     * @param hash     the lowercase hex hash, without prefix
+     * @param pageable the result limit; files are ordered by path
+     * @return the matching files, each listed once
+     */
+    @Query("""
+            SELECT f FROM File f
+            WHERE f.id IN (
+                SELECT s.file.id FROM ScanSummary s
+                WHERE s.checksum.checksumSha256 = :hash
+                   OR s.checksum.checksumSha3 = :hash
+                   OR s.checksum.checksumBlake2b = :hash)
+            ORDER BY f.path
+            """)
+    List<File> findFilesByAnyChecksum(@Param("hash") String hash, Pageable pageable);
 }
