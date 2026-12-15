@@ -8,6 +8,7 @@ import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.entitie
 import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.request.history_controller.GetSummaryForFileRequest;
 import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.request.history_controller.GetSummaryForScanRequest;
 import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.request.history_controller.SearchForFileRequest;
+import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.request.history_controller.SearchForFilesByChecksumRequest;
 import org.pwss.file_integrity_scanner.dsr.service.file_integrity_scanner.scan_summary.ScanSummaryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -168,6 +170,63 @@ public class ScanHistoryController {
 
         if (listOfFiles.isEmpty()) {
             log.debug("List of files is empty");
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        } else
+            return new ResponseEntity<>(listOfFiles, HttpStatus.OK);
+
+    }
+
+    /**
+     * Searches for files by checksum.
+     *
+     * The scan summaries are searched for the checksum, and the files of the
+     * matching summaries are returned. Several files can share one hash, and each
+     * file is listed once.
+     *
+     * @param request the search criteria encapsulated in a
+     *                {@link SearchForFilesByChecksumRequest}: the checksum (with
+     *                or without an algorithm prefix), the search mode
+     *                (SINGLE_HASH or ALL_HASHES), an optional algorithm and an
+     *                optional limit
+     * @return a ResponseEntity containing a list of matching files or appropriate
+     *         HTTP status codes
+     */
+    @Operation(summary = "Search for files by checksum", description = """
+            Searches the scan summaries for a checksum and returns the matching files, ordered by path. \
+            Several files can share one hash; each file is listed once.
+
+            The checksum can be sent with or without an algorithm prefix, for example \
+            `sha256:F1426DB2796FA6E5...` or `F1426DB2796FA6E5...`. Letter case is ignored. \
+            Accepted prefixes: `sha256`, `sha-256`, `sha3`, `sha3-256`, `sha-3 (256)`, `blake2b`.
+
+            * `SINGLE_HASH` (default, faster): searches one hash column. The column is `algorithm` if given, \
+            else the checksum's prefix, else SHA-256. If `algorithm` and the prefix disagree, the request is rejected.
+            * `ALL_HASHES` (slower): searches the SHA-256, SHA-3 and BLAKE2b columns in one query. Any prefix is ignored.
+
+            `limit` defaults to 100 and must be between 1 and 1000.""")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Files found successfully", content = {
+                    @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = File.class))) }),
+            @ApiResponse(responseCode = "400", description = "Bad request - Invalid checksum, unknown prefix, conflicting algorithm, limit out of range or failed validation"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized - User does not have the required authority"),
+            @ApiResponse(responseCode = "404", description = "Not Found - No files found matching the checksum")
+    })
+    @PostMapping("/file/search/checksum")
+    @PreAuthorize("hasAuthority('AUTHORIZED')")
+    public ResponseEntity<List<File>> searchForFilesByChecksum(@RequestBody SearchForFilesByChecksumRequest request) {
+        final List<File> listOfFiles;
+
+        try {
+            listOfFiles = service.findFilesByChecksum(request);
+        }
+
+        catch (SecurityException | IllegalArgumentException exception) {
+            log.debug("Checksum search rejected - {}", exception.getMessage());
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
+        if (listOfFiles.isEmpty()) {
+            log.debug("No files found for checksum");
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         } else
             return new ResponseEntity<>(listOfFiles, HttpStatus.OK);

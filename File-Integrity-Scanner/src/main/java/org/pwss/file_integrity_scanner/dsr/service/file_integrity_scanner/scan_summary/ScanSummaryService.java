@@ -8,6 +8,7 @@ import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.entitie
 import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.request.history_controller.GetSummaryForFileRequest;
 import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.request.history_controller.GetSummaryForScanRequest;
 import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.request.history_controller.SearchForFileRequest;
+import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.request.history_controller.SearchForFilesByChecksumRequest;
 
 /**
  * The ScanSummaryService interface provides methods to manage scan summary
@@ -63,6 +64,26 @@ public interface ScanSummaryService {
      * @throws SecurityException if validation of the request fails
      */
     List<File> findFilesByBasenameLikeIgnoreCase(SearchForFileRequest request) throws SecurityException;
+
+    /**
+     * Finds the files whose scan summaries match a checksum.
+     *
+     * The checksum may have an algorithm prefix ({@code sha256:}, {@code sha3:},
+     * {@code blake2b:}) or not, and letter case is ignored. In SINGLE_HASH mode
+     * one hash column is searched; in ALL_HASHES mode the SHA-256, SHA-3 and
+     * BLAKE2b columns are all searched. Each matching file is returned once,
+     * even if many scan summaries or several files share the hash.
+     *
+     * @param request the search criteria encapsulated in a
+     *                {@link SearchForFilesByChecksumRequest}
+     * @return the matching files ordered by path, or an empty list if none match
+     * @throws SecurityException        if the request fails the injection
+     *                                  validation
+     * @throws IllegalArgumentException if the checksum, algorithm or limit is
+     *                                  invalid
+     */
+    List<File> findFilesByChecksum(SearchForFilesByChecksumRequest request)
+            throws SecurityException, IllegalArgumentException;
 
     /**
      * Finds the scan summary with the highest ID among those where the scan is
