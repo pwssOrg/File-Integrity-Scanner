@@ -50,8 +50,8 @@
         <postgresql.JDBC-Driver.version>42.7.15</postgresql.JDBC-Driver.version>
         <tomcat.version>11.0.29</tomcat.version>
         <logback.version>1.6.8</logback.version>
-	<jaxb.version>4.0.10</jaxb.version>
-    </properties>
+		<jaxb.version>4.0.10</jaxb.version>
+	</properties>
 
 
     <dependencies>
