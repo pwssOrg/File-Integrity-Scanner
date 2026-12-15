@@ -115,6 +115,20 @@
             <version>3.2.1</version>
         </dependency>
 
+	<!-- Source: https://mvnrepository.com/artifact/org.glassfish.jaxb/jaxb-core -->
+	<dependency>
+    	<groupId>org.glassfish.jaxb</groupId>
+    	<artifactId>jaxb-core</artifactId>
+    	<version>4.0.10</version>
+	</dependency>
+
+	<!-- Source: https://mvnrepository.com/artifact/org.glassfish.jaxb/jaxb-runtime -->
+	<dependency>
+    	<groupId>org.glassfish.jaxb</groupId>
+    	<artifactId>jaxb-runtime</artifactId>
+    	<version>4.0.10</version>
+	</dependency>    
+
 
         <!-- 
         Added to avoid INFO log 
@@ -218,16 +232,7 @@
     <artifactId>jakarta.validation-api</artifactId>
     <version>4.0.0-M1</version>
 </dependency>
-<dependency>
-    <groupId>org.glassfish.jaxb</groupId>
-    <artifactId>jaxb-core</artifactId>
-    <version>4.0.0-M3</version>
-</dependency>
-<dependency>
-    <groupId>org.glassfish.jaxb</groupId>
-    <artifactId>jaxb-runtime</artifactId>
-    <version>4.0.0-M3</version>
-</dependency>
+
      
     
   </dependencies>
