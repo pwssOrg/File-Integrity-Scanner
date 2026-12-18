@@ -48,8 +48,6 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <spring-boot.version>4.2.1</spring-boot.version>
         <postgresql.JDBC-Driver.version>42.7.15</postgresql.JDBC-Driver.version>
-        <tomcat.version>11.0.29</tomcat.version>
-        <logback.version>1.6.8</logback.version>
 	<jaxb.version>4.0.10</jaxb.version>
 	<jackson.version>3.3.1</jackson.version>
 	</properties>
@@ -191,31 +189,6 @@
       <type>pom</type>
       <scope>import</scope>
     </dependency>
-    <dependency>
-    <groupId>org.apache.tomcat.embed</groupId>
-    <artifactId>tomcat-embed-core</artifactId>
-    <version>${tomcat.version}</version>
-</dependency>
-<dependency>
-    <groupId>org.apache.tomcat.embed</groupId>
-    <artifactId>tomcat-embed-el</artifactId>
-    <version>${tomcat.version}</version>
-</dependency>
-<dependency>
-    <groupId>org.apache.tomcat.embed</groupId>
-    <artifactId>tomcat-embed-websocket</artifactId>
-    <version>${tomcat.version}</version>
-</dependency>
-<dependency>
-    <groupId>ch.qos.logback</groupId>
-    <artifactId>logback-classic</artifactId>
-    <version>${logback.version}</version>
-</dependency>
-<dependency>
-    <groupId>ch.qos.logback</groupId>
-    <artifactId>logback-core</artifactId>
-    <version>${logback.version}</version>
-</dependency>
 <dependency>
     <groupId>jakarta.validation</groupId>
     <artifactId>jakarta.validation-api</artifactId>
