@@ -50,7 +50,8 @@
         <postgresql.JDBC-Driver.version>42.7.15</postgresql.JDBC-Driver.version>
         <tomcat.version>11.0.29</tomcat.version>
         <logback.version>1.6.8</logback.version>
-    </properties>
+		<jaxb.version>4.0.10</jaxb.version>
+	</properties>
 
 
     <dependencies>
@@ -108,12 +109,13 @@
         </dependency>
 
 
-        <!-- https://mvnrepository.com/artifact/org.springdoc/springdoc-openapi-starter-webmvc-ui/3.2.1 -->
+        <!-- https://mvnrepository.com/artifact/org.springdoc/springdoc-openapi-starter-webmvc-ui/3.3.0 -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>3.2.1</version>
+            <version>3.3.0</version>
         </dependency>
+  
 
 
         <!-- 
@@ -218,16 +220,19 @@
     <artifactId>jakarta.validation-api</artifactId>
     <version>4.0.0-M1</version>
 </dependency>
+	<!-- Source: https://mvnrepository.com/artifact/org.glassfish.jaxb/jaxb-core -->
 <dependency>
     <groupId>org.glassfish.jaxb</groupId>
     <artifactId>jaxb-core</artifactId>
-    <version>4.0.0-M3</version>
+    <version>${jaxb.version}</version>
 </dependency>
+<!-- Source: https://mvnrepository.com/artifact/org.glassfish.jaxb/jaxb-runtime -->
 <dependency>
     <groupId>org.glassfish.jaxb</groupId>
     <artifactId>jaxb-runtime</artifactId>
-    <version>4.0.0-M3</version>
-</dependency>
+    <version>${jaxb.version}</version>
+</dependency>  
+
      
     
   </dependencies>
