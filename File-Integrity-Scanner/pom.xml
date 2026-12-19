@@ -206,18 +206,7 @@
     <artifactId>jaxb-runtime</artifactId>
     <version>${jaxb.version}</version>
 </dependency>
-<!-- Source: https://central.sonatype.com/artifact/tools.jackson.core/jackson-databind -->
-<dependency>
-    <groupId>tools.jackson.core</groupId>
-    <artifactId>jackson-databind</artifactId>
-    <version>${jackson.version}</version>
-</dependency>
-<!-- Source: https://central.sonatype.com/artifact/tools.jackson.core/jackson-core -->
-<dependency>
-    <groupId>tools.jackson.core</groupId>
-    <artifactId>jackson-core</artifactId>
-    <version>${jackson.version}</version>
-</dependency>
+
 
      
     
