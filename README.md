@@ -1,11 +1,28 @@
-# File-Integrity Scanner Backend (FIM Engine)
-This repository contains the backend service for the File Integrity Scanner system. It provides file integrity verification using cryptographic hash functions and detects unauthorized modifications and file corruption, ensuring reliable integrity checks for local systems.
+# File Integrity Scanner
+The File Integrity Scanner is the core engine responsible for file integrity monitoring and verification using cryptographic hashing techniques. It detects unauthorized file modifications and corruption by validating file integrity against established reference hashes.
 
-## What is a File Integrity Scanner?
-A file integrity scanner computes cryptographic hashes of files and monitors them for changes over time. It detects tampering, corruption, or unauthorized modifications to critical system and user files.
+Designed to provide reliable integrity verification and support the detection of potential file tampering across local systems.
 
-## What is a Cryptographic Hash?
-A cryptographic hash is a one-way mathematical function that converts data into a fixed-size value known as a hash or digest. Even the smallest change to a file results in a completely different hash value, making hashes useful for integrity verification and tamper detection.
+## Table of Contents
+<details> <summary>Show Table of Contents</summary>
+
+- [File Integrity Scanner](#File-Integrity-Scanner)
+  - [Key Features](#key-features)
+- [Developer Setup Guide](#developer-setup-guide)
+  - Technology Stack
+  - Steps
+- [API Documentation](#api-documentation)
+  - Search for Files by Checksum
+- [User Distribution](#user-distribution)
+  - PWSS Release Repository
+  - Features
+- [System Architecture](#system-architecture)
+  - Components
+  - Architecture Diagram
+- [Contact Information](#contact-information)
+
+</details>
+
 
 ## Key Features
 Different hashing algorithms are supported to allow flexibility between performance and cryptographic strength depending on use case requirements.
@@ -24,20 +41,14 @@ Different hashing algorithms are supported to allow flexibility between performa
 
 ---
 
-🛡️ **Zero spyware. Zero tracking. Full respect for your privacy.**
+🛡️ **[Project Status](https://github.com/orgs/pwssOrg/discussions/433#discussion-11604452)**
 
-## Basic Setup Instructions (for developers)
-
-### Requirements
-
-- **PostgreSQL**
-- **SSL password**
-
+## Developer Setup Guide
 
 ### Technology Stack
 
-- Spring Boot 4.2.1
-- PostgreSQL
+- **Spring Boot 4.2.1**
+- **PostgreSQL**
 
 ### Steps
 
@@ -106,10 +117,51 @@ CREATE INDEX idx_scan_summary_checksum_id ON scan_summary (checksum_id);
 
 With all three checksum indexes in place, PostgreSQL can combine them for `ALL_HASHES` searches (a bitmap OR).
 
-## Workflow Badges
+## User Distribution
 
-[![Build Scan](https://github.com/pwssOrg/File-Integrity-Scanner/actions/workflows/build.yml/badge.svg)](https://github.com/pwssOrg/File-Integrity-Scanner/actions/workflows/build.yml)
-[![SCA Scan - File Integrity Scanner](https://github.com/pwssOrg/File-Integrity-Scanner/actions/workflows/snyk-scan.yml/badge.svg)](https://github.com/pwssOrg/File-Integrity-Scanner/actions/workflows/snyk-scan.yml)
+### [PWSS Release Repository](https://github.com/pwssOrg/PWSS-Release-File-Integrity-Scanner)
+The official user-focused distribution of the complete Integrity Hash ecosystem for Windows and Linux.
+
+Designed for everyday users and system administrators who want to get started with the full Integrity Hash platform without dealing with developer tools, manual backend configuration, or complex setup procedures.
+
+Simply install, launch, and start monitoring file integrity.
+▶️
+<p align="center">
+  <a href="https://youtu.be/DcZYuQVOpCQ">
+    <img src="https://img.youtube.com/vi/DcZYuQVOpCQ/maxresdefault.jpg" alt="Titta på videon" width="100%" max-width="600px">
+  </a>
+</p>
+
+**Features**
+
+- Easy Installation – Get started without developer setup or manual configuration.
+- Complete Platform – Includes the components required to run the Integrity Hash ecosystem.
+- PostgreSQL Integration – Integrated database support.
+
+---
+
+
+## System Architecture
+
+The Integrity Hash system is built around several modular components, including a local backend service, a GUI client, shared PWSS libraries, and a user-ready distribution package.
+
+This architecture enables independent development of core security logic, user interface components, and deployment tooling while maintaining a consistent security and hashing standard through the shared PWSS libraries.
+
+### Components
+
+- **[File Integrity Scanner (FIM Engine)](https://github.com/pwssOrg/File-Integrity-Scanner#components)** – Handles hashing, integrity verification, and monitoring logic  
+- **[GUI Application](https://github.com/pwssOrg/File-Integrity-GUI#integrity-hash-java-swing-frontend)** – Provides the user interface for managing scans and viewing results  
+- **[PWSS Libraries](https://github.com/search?q=topic:pwss-library+org:pwssOrg&type=repositories)** – Shared components and libraries used across PWSS projects 
+- **[Database Layer](https://github.com/pwssOrg/File-Integrity-Database#database-repository)** – Handles PostgreSQL database schemas and audit infrastructure
+
+### Architecture diagram
+This repository contains the backend implementation of the File Integrity Scanner component within the larger Integrity Hash system.
+```
+GUI → File Integrity Scanner → PostgreSQL
+             ↓
+   PWSS Libraries (dependency)
+```
+
 
 ## Contact Information
 
@@ -117,51 +169,3 @@ For questions, support, or contributions:
 
 - **Peter** — [@pwgit-create](https://github.com/pwgit-create)
 - **Stefan** — [@lilstiffy](https://github.com/lilstiffy)
-
-### Discussion Forum
-
-Please visit our discussion forum for project-related documentation and discussions: [Project Discussion
-Forum](https://github.com/orgs/pwssOrg/discussions/categories/file-integrity-scanner)
-
----
-
-## Related Repositories
-
-### [PWSS Release Repository](https://github.com/pwssOrg/PWSS-Release-File-Integrity-Scanner)
-
-User-focused distribution of the Integrity Hash platform for Windows and Linux systems.
-
-Designed for non-developers and system administrators who want a simplified installation and local file integrity monitoring experience without manually configuring backend services ▶️
-<p align="center">
-  <a href="https://youtu.be/DcZYuQVOpCQ">
-    <img src="https://img.youtube.com/vi/DcZYuQVOpCQ/maxresdefault.jpg" alt="Titta på videon" width="100%" max-width="600px">
-  </a>
-</p>
-Features:
-
-* Easy setup
-* Local-only operation
-* PostgreSQL integration
-* Multi-algorithm hashing support
-* Privacy-focused design
----
-
-
-## System Architecture
-
-The system is split into backend services, a GUI client, shared PWSS libraries, and a user-ready distribution package. This modular architecture enables independent development of core security logic, user interface components, and deployment tooling for both technical and non-technical users. Each component can be developed and deployed independently while maintaining a shared security and hashing standard through the PWSS libraries.
-
-### Components
-
-- **[Core Backend (FIM Engine)](https://github.com/pwssOrg/File-Integrity-Scanner#components)** – Handles hashing, integrity verification, and monitoring logic  
-- **[GUI Application](https://github.com/pwssOrg/File-Integrity-GUI#integrity-hash-java-swing-frontend)** – User interface for managing scans and viewing results  
-- **[PWSS Libraries](https://github.com/search?q=topic:pwss-library+org:pwssOrg&type=repositories)** – Shared components used across all PWSS projects  
-- **[Database Layer](https://github.com/pwssOrg/File-Integrity-Database#database-repository)** – PostgreSQL database schemas and audit infrastructure
-
-### Architecture diagram
-This repository represents the backend layer of the File Integrity Scanner system and implements the core FIM engine.
-```
-GUI → Local Backend → PostgreSQL
-          ↓
-   PWSS Libraries (dependency)
-```
