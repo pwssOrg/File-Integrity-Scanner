@@ -137,7 +137,6 @@ Simply install, launch, and start monitoring file integrity.
 - Easy Installation – Get started without developer setup or manual configuration.
 - Complete Platform – Includes the components required to run the Integrity Hash ecosystem.
 - PostgreSQL Integration – Integrated database support.
-- Privacy-Focused Design – Local operation with a focus on data privacy.
 
 ---
 
