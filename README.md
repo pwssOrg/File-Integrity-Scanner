@@ -1,4 +1,4 @@
-# File Integrity Monitoring Engine (FIM)
+# File Integrity Monitoring Engine
 A backend engine for file integrity monitoring and verification. Using cryptographic hashing techniques, the FIM Engine detects unauthorized file modifications and corruption by validating file integrity against established reference hashes.
 
 Designed to provide reliable integrity verification and support the detection of potential file tampering across local systems.
