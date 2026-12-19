@@ -41,7 +41,7 @@ Different hashing algorithms are supported to allow flexibility between performa
 
 ---
 
-🛡️ **Zero spyware. Zero tracking. Full respect for your privacy.**
+🛡️ **[Project Status](https://github.com/orgs/pwssOrg/discussions/433#discussion-11604452)**
 
 ## Developer Setup Guide
 
