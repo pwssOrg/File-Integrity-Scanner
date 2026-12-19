@@ -2,6 +2,28 @@
 The File Integrity Scanner is the core engine responsible for file integrity monitoring and verification using cryptographic hashing techniques. It detects unauthorized file modifications and corruption by validating file integrity against established reference hashes.
 
 Designed to provide reliable integrity verification and support the detection of potential file tampering across local systems.
+
+## Table of Contents
+<details> <summary>Show Table of Contents</summary>
+
+- [File Integrity Scanner](#File-Integrity-Scanner)
+  - [Key Features](#key-features)
+- [Developer Setup Guide](#developer-setup-guide)
+  - Technology Stack
+  - Steps
+- [API Documentation](#api-documentation)
+  - Search for Files by Checksum
+- [User Distribution](#user-distribution)
+  - PWSS Release Repository
+  - Features
+- [System Architecture](#system-architecture)
+  - Components
+  - Architecture Diagram
+- [Contact Information](#contact-information)
+
+</details>
+
+
 ## Key Features
 Different hashing algorithms are supported to allow flexibility between performance and cryptographic strength depending on use case requirements.
 
@@ -21,18 +43,12 @@ Different hashing algorithms are supported to allow flexibility between performa
 
 🛡️ **Zero spyware. Zero tracking. Full respect for your privacy.**
 
-## Basic Setup Instructions (for developers)
-
-### Requirements
-
-- **PostgreSQL**
-- **SSL password**
-
+## Developer Setup Guide
 
 ### Technology Stack
 
-- Spring Boot 4.2.1
-- PostgreSQL
+- **Spring Boot 4.2.1**
+- **PostgreSQL**
 
 ### Steps
 
@@ -101,44 +117,28 @@ CREATE INDEX idx_scan_summary_checksum_id ON scan_summary (checksum_id);
 
 With all three checksum indexes in place, PostgreSQL can combine them for `ALL_HASHES` searches (a bitmap OR).
 
-## Workflow Badges
-
-[![Build Scan](https://github.com/pwssOrg/File-Integrity-Scanner/actions/workflows/build.yml/badge.svg)](https://github.com/pwssOrg/File-Integrity-Scanner/actions/workflows/build.yml)
-[![SCA Scan - File Integrity Scanner](https://github.com/pwssOrg/File-Integrity-Scanner/actions/workflows/snyk-scan.yml/badge.svg)](https://github.com/pwssOrg/File-Integrity-Scanner/actions/workflows/snyk-scan.yml)
-
-## Contact Information
-
-For questions, support, or contributions:
-
-- **Peter** — [@pwgit-create](https://github.com/pwgit-create)
-- **Stefan** — [@lilstiffy](https://github.com/lilstiffy)
-
-### Discussion Forum
-
-Please visit our discussion forum for project-related documentation and discussions: [Project Discussion
-Forum](https://github.com/orgs/pwssOrg/discussions/categories/file-integrity-scanner)
-
----
-
-## Related Repositories
+## User Distribution
 
 ### [PWSS Release Repository](https://github.com/pwssOrg/PWSS-Release-File-Integrity-Scanner)
+The official user-focused distribution of the complete Integrity Hash ecosystem for Windows and Linux.
 
-User-focused distribution of the Integrity Hash platform for Windows and Linux systems.
+Designed for everyday users and system administrators who want to get started with the full Integrity Hash platform without dealing with developer tools, manual backend configuration, or complex setup procedures.
 
-Designed for non-developers and system administrators who want a simplified installation and local file integrity monitoring experience without manually configuring backend services ▶️
+Simply install, launch, and start monitoring file integrity.
+▶️
 <p align="center">
   <a href="https://youtu.be/DcZYuQVOpCQ">
     <img src="https://img.youtube.com/vi/DcZYuQVOpCQ/maxresdefault.jpg" alt="Titta på videon" width="100%" max-width="600px">
   </a>
 </p>
-Features:
 
-* Easy setup
-* Local-only operation
-* PostgreSQL integration
-* Multi-algorithm hashing support
-* Privacy-focused design
+**Features**
+
+- Easy Installation – Get started without developer setup or manual configuration.
+- Complete Platform – Includes the components required to run the Integrity Hash ecosystem.
+- PostgreSQL Integration – Integrated database support.
+- Privacy-Focused Design – Local operation with a focus on data privacy.
+
 ---
 
 
@@ -162,3 +162,11 @@ GUI → File Integrity Scanner → PostgreSQL
              ↓
    PWSS Libraries (dependency)
 ```
+
+
+## Contact Information
+
+For questions, support, or contributions:
+
+- **Peter** — [@pwgit-create](https://github.com/pwgit-create)
+- **Stefan** — [@lilstiffy](https://github.com/lilstiffy)
