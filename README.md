@@ -1,5 +1,5 @@
-# File Integrity Monitoring Engine
-A backend engine for file integrity monitoring and verification. Using cryptographic hashing techniques, the FIM Engine detects unauthorized file modifications and corruption by validating file integrity against established reference hashes.
+# File Integrity Scanner
+The File Integrity Scanner is the core engine responsible for file integrity monitoring and verification using cryptographic hashing techniques. It detects unauthorized file modifications and corruption by validating file integrity against established reference hashes.
 
 Designed to provide reliable integrity verification and support the detection of potential file tampering across local systems.
 ## Key Features
@@ -144,19 +144,21 @@ Features:
 
 ## System Architecture
 
-The system is split into backend services, a GUI client, shared PWSS libraries, and a user-ready distribution package. This modular architecture enables independent development of core security logic, user interface components, and deployment tooling for both technical and non-technical users. Each component can be developed and deployed independently while maintaining a shared security and hashing standard through the PWSS libraries.
+The Integrity Hash system is built around several modular components, including a local backend service, a GUI client, shared PWSS libraries, and a user-ready distribution package.
+
+This architecture enables independent development of core security logic, user interface components, and deployment tooling while maintaining a consistent security and hashing standard through the shared PWSS libraries.
 
 ### Components
 
-- **[Core Backend (FIM Engine)](https://github.com/pwssOrg/File-Integrity-Scanner#components)** – Handles hashing, integrity verification, and monitoring logic  
-- **[GUI Application](https://github.com/pwssOrg/File-Integrity-GUI#integrity-hash-java-swing-frontend)** – User interface for managing scans and viewing results  
-- **[PWSS Libraries](https://github.com/search?q=topic:pwss-library+org:pwssOrg&type=repositories)** – Shared components used across all PWSS projects  
-- **[Database Layer](https://github.com/pwssOrg/File-Integrity-Database#database-repository)** – PostgreSQL database schemas and audit infrastructure
+- **[File Integrity Scanner (FIM Engine)](https://github.com/pwssOrg/File-Integrity-Scanner#components)** – Handles hashing, integrity verification, and monitoring logic  
+- **[GUI Application](https://github.com/pwssOrg/File-Integrity-GUI#integrity-hash-java-swing-frontend)** – Provides the user interface for managing scans and viewing results  
+- **[PWSS Libraries](https://github.com/search?q=topic:pwss-library+org:pwssOrg&type=repositories)** – Shared components and libraries used across PWSS projects 
+- **[Database Layer](https://github.com/pwssOrg/File-Integrity-Database#database-repository)** – Handles PostgreSQL database schemas and audit infrastructure
 
 ### Architecture diagram
-This repository represents the backend layer of the File Integrity Scanner system and implements the core FIM engine.
+This repository contains the backend implementation of the File Integrity Scanner component within the larger Integrity Hash system.
 ```
-GUI → Local Backend → PostgreSQL
-          ↓
+GUI → File Integrity Scanner → PostgreSQL
+             ↓
    PWSS Libraries (dependency)
 ```
