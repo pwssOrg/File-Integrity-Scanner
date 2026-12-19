@@ -10,13 +10,20 @@ import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.entitie
 import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.entities.scan_summary.ScanSummary;
 import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.request.history_controller.GetSummaryForFileRequest;
 import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.request.history_controller.GetSummaryForScanRequest;
+import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.checksum.ChecksumSearchMode;
+import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.checksum.HashAlgorithm;
 import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.request.history_controller.SearchForFileRequest;
+import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.request.history_controller.SearchForFilesByChecksumRequest;
 import org.pwss.file_integrity_scanner.dsr.repository.file_integrity_scanner.scan_summary.ScanSummaryRepository;
 import org.pwss.file_integrity_scanner.dsr.service.PWSSbaseService;
 import org.pwss.file_integrity_scanner.dsr.service.file_integrity_scanner.file.FileServiceImpl;
 import org.pwss.file_integrity_scanner.dsr.service.file_integrity_scanner.scan.ScanServiceImpl;
+import org.pwss.file_integrity_scanner.dsr.service.file_integrity_scanner.util.ChecksumNormalizer;
+import org.pwss.file_integrity_scanner.dsr.service.file_integrity_scanner.util.ChecksumNormalizer.NormalizedChecksum;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -131,6 +138,61 @@ public class ScanSummaryServiceImpl extends PWSSbaseService<ScanSummaryRepositor
             throw new SecurityException("Validation failed");
         }
 
+    }
+
+    @Override
+    public List<File> findFilesByChecksum(SearchForFilesByChecksumRequest request)
+            throws SecurityException, IllegalArgumentException {
+
+        // Only the checksum string is user text; the enums and the limit are typed.
+        // The optional algorithm may be null, which validateRequest(request) would
+        // reject, so the string is validated on its own.
+        if (request == null || request.checksum() == null || !validateRequest(request.checksum()))
+            throw new SecurityException("Validation failed");
+
+        if (request.limit() < 1 || request.limit() > SearchForFilesByChecksumRequest.MAX_LIMIT)
+            throw new IllegalArgumentException(
+                    "Limit must be between 1 and " + SearchForFilesByChecksumRequest.MAX_LIMIT);
+
+        final NormalizedChecksum checksum = ChecksumNormalizer.normalize(request.checksum());
+        final Pageable pageable = PageRequest.of(0, request.limit());
+
+        if (request.searchMode() == ChecksumSearchMode.ALL_HASHES) {
+            log.debug("Searching all hash columns for a checksum");
+            return repository.findFilesByAnyChecksum(checksum.hash(), pageable);
+        }
+
+        final HashAlgorithm algorithm = resolveAlgorithm(request.algorithm(), checksum);
+        log.debug("Searching the {} hash column for a checksum", algorithm);
+
+        return switch (algorithm) {
+            case SHA256 -> repository.findFilesByChecksumSha256(checksum.hash(), pageable);
+            case SHA3 -> repository.findFilesByChecksumSha3(checksum.hash(), pageable);
+            case BLAKE2B -> repository.findFilesByChecksumBlake2b(checksum.hash(), pageable);
+        };
+    }
+
+    /**
+     * Chooses the hash column for a single-hash search.
+     *
+     * @param requested the algorithm from the request, may be null
+     * @param checksum  the normalized checksum, which may carry a prefix algorithm
+     * @return the requested algorithm, else the prefix algorithm, else SHA256
+     * @throws IllegalArgumentException if the request and the prefix name
+     *                                  different algorithms
+     */
+    private HashAlgorithm resolveAlgorithm(HashAlgorithm requested, NormalizedChecksum checksum)
+            throws IllegalArgumentException {
+
+        final Optional<HashAlgorithm> fromPrefix = checksum.prefixAlgorithm();
+
+        if (requested != null && fromPrefix.isPresent() && requested != fromPrefix.get())
+            throw new IllegalArgumentException("Algorithm does not match the checksum prefix");
+
+        if (requested != null)
+            return requested;
+
+        return fromPrefix.orElse(HashAlgorithm.SHA256);
     }
 
     @Override
