@@ -157,18 +157,26 @@ public class ScanSummaryServiceImpl extends PWSSbaseService<ScanSummaryRepositor
         final NormalizedChecksum checksum = ChecksumNormalizer.normalize(request.checksum());
         final Pageable pageable = PageRequest.of(0, request.limit());
 
+        // The checksum table stores each hash with the print prefix of the hash
+        // library in front of it (for example "SHA-256: f1426db2..."), so the bare
+        // hex hash is turned into that stored form before it is compared.
         if (request.searchMode() == ChecksumSearchMode.ALL_HASHES) {
             log.debug("Searching all hash columns for a checksum");
-            return repository.findFilesByAnyChecksum(checksum.hash(), pageable);
+            return repository.findFilesByAnyChecksum(
+                    HashAlgorithm.SHA256.toStoredValue(checksum.hash()),
+                    HashAlgorithm.SHA3.toStoredValue(checksum.hash()),
+                    HashAlgorithm.BLAKE2B.toStoredValue(checksum.hash()),
+                    pageable);
         }
 
         final HashAlgorithm algorithm = resolveAlgorithm(request.algorithm(), checksum);
+        final String storedValue = algorithm.toStoredValue(checksum.hash());
         log.debug("Searching the {} hash column for a checksum", algorithm);
 
         return switch (algorithm) {
-            case SHA256 -> repository.findFilesByChecksumSha256(checksum.hash(), pageable);
-            case SHA3 -> repository.findFilesByChecksumSha3(checksum.hash(), pageable);
-            case BLAKE2B -> repository.findFilesByChecksumBlake2b(checksum.hash(), pageable);
+            case SHA256 -> repository.findFilesByChecksumSha256(storedValue, pageable);
+            case SHA3 -> repository.findFilesByChecksumSha3(storedValue, pageable);
+            case BLAKE2B -> repository.findFilesByChecksumBlake2b(storedValue, pageable);
         };
     }
 
