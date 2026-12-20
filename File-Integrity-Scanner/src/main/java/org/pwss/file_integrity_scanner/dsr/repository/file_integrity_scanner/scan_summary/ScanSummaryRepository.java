@@ -65,7 +65,10 @@ public interface ScanSummaryRepository extends JpaRepository<ScanSummary, Long> 
      * Finds the files that have at least one scan summary whose SHA-256 checksum
      * equals the given hash.
      *
-     * @param hash     the lowercase hex SHA-256 hash, without prefix
+     * @param hash     the SHA-256 hash in its stored form, that is the hash
+     *                 library's print prefix followed by the lowercase hex hash
+     *                 ({@code SHA-256: f1426db2...}); see
+     *                 {@link org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.checksum.HashAlgorithm#toStoredValue(String)}
      * @param pageable the result limit; files are ordered by path
      * @return the matching files, each listed once
      */
@@ -82,7 +85,8 @@ public interface ScanSummaryRepository extends JpaRepository<ScanSummary, Long> 
      * Finds the files that have at least one scan summary whose SHA-3 checksum
      * equals the given hash.
      *
-     * @param hash     the lowercase hex SHA-3 hash, without prefix
+     * @param hash     the SHA-3 hash in its stored form
+     *                 ({@code SHA-3 (256): f1426db2...})
      * @param pageable the result limit; files are ordered by path
      * @return the matching files, each listed once
      */
@@ -99,7 +103,8 @@ public interface ScanSummaryRepository extends JpaRepository<ScanSummary, Long> 
      * Finds the files that have at least one scan summary whose BLAKE2b checksum
      * equals the given hash.
      *
-     * @param hash     the lowercase hex BLAKE2b hash, without prefix
+     * @param hash     the BLAKE2b hash in its stored form
+     *                 ({@code BLAKE2b: f1426db2...})
      * @param pageable the result limit; files are ordered by path
      * @return the matching files, each listed once
      */
@@ -116,21 +121,30 @@ public interface ScanSummaryRepository extends JpaRepository<ScanSummary, Long> 
      * Finds the files that have at least one scan summary where any of the
      * SHA-256, SHA-3 or BLAKE2b checksums equals the given hash.
      *
+     * Each column stores its hash with a different prefix, so the same hex hash
+     * is passed once per column, each in that column's stored form.
+     *
      * This is one database round trip, not one per algorithm. It is still slower
      * than the single-hash queries because three columns are compared.
      *
-     * @param hash     the lowercase hex hash, without prefix
-     * @param pageable the result limit; files are ordered by path
+     * @param sha256Hash  the hash in the stored SHA-256 form
+     *                    ({@code SHA-256: f1426db2...})
+     * @param sha3Hash    the hash in the stored SHA-3 form
+     *                    ({@code SHA-3 (256): f1426db2...})
+     * @param blake2bHash the hash in the stored BLAKE2b form
+     *                    ({@code BLAKE2b: f1426db2...})
+     * @param pageable    the result limit; files are ordered by path
      * @return the matching files, each listed once
      */
     @Query("""
             SELECT f FROM File f
             WHERE f.id IN (
                 SELECT s.file.id FROM ScanSummary s
-                WHERE s.checksum.checksumSha256 = :hash
-                   OR s.checksum.checksumSha3 = :hash
-                   OR s.checksum.checksumBlake2b = :hash)
+                WHERE s.checksum.checksumSha256 = :sha256Hash
+                   OR s.checksum.checksumSha3 = :sha3Hash
+                   OR s.checksum.checksumBlake2b = :blake2bHash)
             ORDER BY f.path
             """)
-    List<File> findFilesByAnyChecksum(@Param("hash") String hash, Pageable pageable);
+    List<File> findFilesByAnyChecksum(@Param("sha256Hash") String sha256Hash, @Param("sha3Hash") String sha3Hash,
+            @Param("blake2bHash") String blake2bHash, Pageable pageable);
 }

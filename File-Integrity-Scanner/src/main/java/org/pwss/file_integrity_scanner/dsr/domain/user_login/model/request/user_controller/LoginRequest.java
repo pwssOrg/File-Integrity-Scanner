@@ -52,4 +52,27 @@ public record LoginRequest(
         return licenseKey;
     }
 
+    /**
+     * Returns a string for logging that never contains the password or the
+     * license key.
+     *
+     * A record's generated {@code toString()} prints every component. Spring MVC
+     * logs the deserialized request body at DEBUG level
+     * ({@code Read "application/json" to [LoginRequest[...]]}), so the generated
+     * version would write the password in clear text to the log whenever debug
+     * logging is enabled.
+     *
+     * @return the username and masked secrets
+     */
+    @Override
+    public String toString() {
+        return "LoginRequest[username=" + username
+                + ", password=" + mask(password)
+                + ", licenseKey=" + mask(licenseKey) + "]";
+    }
+
+    private static String mask(String secret) {
+        return secret == null ? "null" : "[PROTECTED]";
+    }
+
 }

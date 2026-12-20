@@ -22,7 +22,11 @@ import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.c
 import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.request.history_controller.SearchForFilesByChecksumRequest;
 import org.pwss.file_integrity_scanner.dsr.repository.file_integrity_scanner.scan_summary.ScanSummaryRepository;
 import org.pwss.file_integrity_scanner.dsr.service.file_integrity_scanner.file.FileServiceImpl;
+import org.pwss.file_integrity_scanner.dsr.service.file_integrity_scanner.util.ChecksumNormalizer;
 import org.springframework.data.domain.Pageable;
+
+import lib.pwss.hash.file_hash_handler.FileHashHandler;
+import lib.pwss.hash.model.HashForFilesOutput;
 
 /**
  * Unit tests for {@link ScanSummaryServiceImpl#findFilesByChecksum}. The
@@ -32,6 +36,11 @@ class ScanSummaryServiceChecksumSearchTest {
 
     private static final String UPPER = "F1426DB2796FA6E56071B2D7E0A6A1C3C2E3A4B5C6D7E8F9A0B1C2D3E4F5A6B7";
     private static final String LOWER = UPPER.toLowerCase();
+
+    // The values the hash library stores in the checksum table (prefix + hex).
+    private static final String STORED_SHA256 = "SHA-256: " + LOWER;
+    private static final String STORED_SHA3 = "SHA-3 (256): " + LOWER;
+    private static final String STORED_BLAKE2B = "BLAKE2b: " + LOWER;
 
     private ScanSummaryRepository repository;
     private ScanSummaryServiceImpl service;
@@ -56,7 +65,7 @@ class ScanSummaryServiceChecksumSearchTest {
         service.findFilesByChecksum(request);
 
         ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
-        verify(repository).findFilesByChecksumSha256(eq(LOWER), pageable.capture());
+        verify(repository).findFilesByChecksumSha256(eq(STORED_SHA256), pageable.capture());
         assertEquals(SearchForFilesByChecksumRequest.DEFAULT_LIMIT, pageable.getValue().getPageSize());
     }
 
@@ -65,23 +74,23 @@ class ScanSummaryServiceChecksumSearchTest {
         service.findFilesByChecksum(request("sha256:" + UPPER, null, null, null));
         service.findFilesByChecksum(request(UPPER, null, null, null));
 
-        verify(repository, org.mockito.Mockito.times(2)).findFilesByChecksumSha256(eq(LOWER), any());
+        verify(repository, org.mockito.Mockito.times(2)).findFilesByChecksumSha256(eq(STORED_SHA256), any());
     }
 
     @Test
     void prefixChoosesTheHashColumn() {
         service.findFilesByChecksum(request("sha3:" + UPPER, ChecksumSearchMode.SINGLE_HASH, null, null));
-        verify(repository).findFilesByChecksumSha3(eq(LOWER), any());
+        verify(repository).findFilesByChecksumSha3(eq(STORED_SHA3), any());
 
         service.findFilesByChecksum(request("blake2b:" + UPPER, ChecksumSearchMode.SINGLE_HASH, null, null));
-        verify(repository).findFilesByChecksumBlake2b(eq(LOWER), any());
+        verify(repository).findFilesByChecksumBlake2b(eq(STORED_BLAKE2B), any());
     }
 
     @Test
     void algorithmFieldChoosesTheHashColumnWithoutPrefix() {
         service.findFilesByChecksum(request(UPPER, ChecksumSearchMode.SINGLE_HASH, HashAlgorithm.BLAKE2B, null));
 
-        verify(repository).findFilesByChecksumBlake2b(eq(LOWER), any());
+        verify(repository).findFilesByChecksumBlake2b(eq(STORED_BLAKE2B), any());
     }
 
     @Test
@@ -96,7 +105,7 @@ class ScanSummaryServiceChecksumSearchTest {
     void allHashesSearchesEveryColumnInOneQuery() {
         service.findFilesByChecksum(request("sha256:" + UPPER, ChecksumSearchMode.ALL_HASHES, null, null));
 
-        verify(repository).findFilesByAnyChecksum(eq(LOWER), any());
+        verify(repository).findFilesByAnyChecksum(eq(STORED_SHA256), eq(STORED_SHA3), eq(STORED_BLAKE2B), any());
         verify(repository, never()).findFilesByChecksumSha256(anyString(), any());
         verify(repository, never()).findFilesByChecksumSha3(anyString(), any());
         verify(repository, never()).findFilesByChecksumBlake2b(anyString(), any());
@@ -105,7 +114,8 @@ class ScanSummaryServiceChecksumSearchTest {
     @Test
     void returnsEveryFileThatSharesTheHash() {
         List<File> sharedHash = List.of(new File(), new File(), new File());
-        when(repository.findFilesByAnyChecksum(eq(LOWER), any())).thenReturn(sharedHash);
+        when(repository.findFilesByAnyChecksum(eq(STORED_SHA256), eq(STORED_SHA3), eq(STORED_BLAKE2B), any()))
+                .thenReturn(sharedHash);
 
         List<File> result = service.findFilesByChecksum(request(UPPER, ChecksumSearchMode.ALL_HASHES, null, 10));
 
@@ -117,8 +127,38 @@ class ScanSummaryServiceChecksumSearchTest {
         service.findFilesByChecksum(request(UPPER, ChecksumSearchMode.ALL_HASHES, null, 7));
 
         ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
-        verify(repository).findFilesByAnyChecksum(eq(LOWER), pageable.capture());
+        verify(repository).findFilesByAnyChecksum(eq(STORED_SHA256), eq(STORED_SHA3), eq(STORED_BLAKE2B),
+                pageable.capture());
         assertEquals(7, pageable.getValue().getPageSize());
+    }
+
+    @Test
+    void storedValueAsShownInTheUiIsMatched() {
+        // A user may copy the value exactly as it is stored and displayed.
+        service.findFilesByChecksum(request(STORED_SHA3, null, null, null));
+        verify(repository).findFilesByChecksumSha3(eq(STORED_SHA3), any());
+
+        service.findFilesByChecksum(request(STORED_SHA256.toUpperCase(), null, null, null));
+        verify(repository).findFilesByChecksumSha256(eq(STORED_SHA256), any());
+    }
+
+    @Test
+    void storedFormMatchesWhatTheHashLibraryWrites() throws Exception {
+        // The scan saves the library output as-is, so a hash typed by a user must
+        // be rebuilt into exactly that string for the database comparison to hit.
+        java.io.File file = java.nio.file.Paths
+                .get(getClass().getClassLoader().getResource("hi.txt").toURI()).toFile();
+        HashForFilesOutput stored = new FileHashHandler().GetAllHashes(file);
+
+        assertStoredFormRoundTrips(HashAlgorithm.SHA256, stored.sha256());
+        assertStoredFormRoundTrips(HashAlgorithm.SHA3, stored.sha3());
+        assertStoredFormRoundTrips(HashAlgorithm.BLAKE2B, stored.blake2());
+    }
+
+    private static void assertStoredFormRoundTrips(HashAlgorithm algorithm, String storedByLibrary) {
+        String bareHash = ChecksumNormalizer.normalize(storedByLibrary).hash();
+        assertEquals(storedByLibrary, algorithm.toStoredValue(bareHash));
+        assertEquals(storedByLibrary, algorithm.toStoredValue(ChecksumNormalizer.normalize(bareHash.toUpperCase()).hash()));
     }
 
     @Test

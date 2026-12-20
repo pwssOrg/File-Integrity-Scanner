@@ -7,11 +7,16 @@ import java.util.regex.Pattern;
 import org.pwss.file_integrity_scanner.dsr.domain.file_integrity_scanner.model.checksum.HashAlgorithm;
 
 /**
- * Turns a checksum typed by a user into the form stored in the database.
+ * Turns a checksum typed by a user into a bare lowercase hex hash.
  *
- * Checksums are stored as lowercase hex without a prefix. A user may send
- * {@code sha256:F1426DB2...}, {@code SHA-256: f1426db2...} or just
- * {@code F1426DB2...}; all of them normalize to {@code f1426db2...}.
+ * A user may send {@code sha256:F1426DB2...}, {@code SHA-256: f1426db2...} or
+ * just {@code F1426DB2...}; all of them normalize to {@code f1426db2...}.
+ *
+ * Note that the database does not store the bare hash: the hash library
+ * writes a print prefix in front of it (for example
+ * {@code SHA-256: f1426db2...}). Use
+ * {@link HashAlgorithm#toStoredValue(String)} to build the stored form before
+ * comparing against the checksum table.
  */
 public final class ChecksumNormalizer {
 

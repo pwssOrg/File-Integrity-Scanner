@@ -50,4 +50,21 @@ public record CreateUserRequest(/**
     public final String licenseKey() {
         return licenseKey;
     }
+
+    /**
+     * Returns a string for logging that never contains the password or the
+     * license key.
+     *
+     * A record's generated {@code toString()} prints every component, and Spring
+     * MVC logs the request body at DEBUG level, which would write the password
+     * in clear text to the log.
+     *
+     * @return the username and masked secrets
+     */
+    @Override
+    public String toString() {
+        return "CreateUserRequest[username=" + username
+                + ", password=" + (password == null ? "null" : "[PROTECTED]")
+                + ", licenseKey=" + (licenseKey == null ? "null" : "[PROTECTED]") + "]";
+    }
 }
