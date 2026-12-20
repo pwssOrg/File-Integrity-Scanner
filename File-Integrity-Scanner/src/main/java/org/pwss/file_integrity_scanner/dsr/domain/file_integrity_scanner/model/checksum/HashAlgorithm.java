@@ -9,17 +9,53 @@ import java.util.Optional;
  * Each constant maps to one checksum column. A checksum can be given with an
  * algorithm prefix (for example {@code sha256:F1426DB2...}); the prefix is
  * resolved to a constant with {@link #fromPrefix(String)}.
+ *
+ * The values in the checksum table are written exactly as the
+ * {@code algorithm-hash-extraction} library returns them, which is a print
+ * prefix followed by the lowercase hex hash, for example
+ * {@code SHA-256: f1426db2...}. {@link #toStoredValue(String)} builds that
+ * stored form from a bare hash so that searches match the database values.
  */
 public enum HashAlgorithm {
 
     /** SHA-256, stored in {@code checksum.checksum_sha256}. */
-    SHA256,
+    SHA256("SHA-256: "),
 
     /** SHA-3 (256), stored in {@code checksum.checksum_sha3}. */
-    SHA3,
+    SHA3("SHA-3 (256): "),
 
     /** BLAKE2b, stored in {@code checksum.checksum_blake_2b}. */
-    BLAKE2B;
+    BLAKE2B("BLAKE2b: ");
+
+    /**
+     * The prefix the hash library puts in front of the hex hash. It must match
+     * {@code SHA256_PRINT_PREFIX}, {@code SHA3_PRINT_PREFIX} and
+     * {@code BLAKE_2B_PRINT_PREFIX} in {@code lib.pwss.hash.file_hash_handler.FileHashBase}.
+     */
+    private final String storedPrefix;
+
+    HashAlgorithm(String storedPrefix) {
+        this.storedPrefix = storedPrefix;
+    }
+
+    /**
+     * Gets the prefix that is stored in front of the hex hash in the database.
+     *
+     * @return the stored prefix, for example {@code "SHA-256: "}
+     */
+    public String storedPrefix() {
+        return storedPrefix;
+    }
+
+    /**
+     * Turns a bare lowercase hex hash into the form stored in the database.
+     *
+     * @param hexHash the lowercase hex hash without any prefix
+     * @return the stored value, for example {@code SHA-256: f1426db2...}
+     */
+    public String toStoredValue(String hexHash) {
+        return storedPrefix + hexHash;
+    }
 
     /**
      * Resolves an algorithm prefix to a {@link HashAlgorithm}.
